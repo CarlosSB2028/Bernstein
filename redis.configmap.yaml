@@ -4,4 +4,4 @@ metadata:
   name: redis-config
   namespace: default
 data:
-  REDIS_HOST: "redis"
+  REDIS_HOST: "redis-service"
