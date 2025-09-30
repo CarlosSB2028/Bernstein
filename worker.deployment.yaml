@@ -19,6 +19,10 @@ spec:
           resources:
             limits:
               memory: "256Mi"
+              cpu: "500m"
+            requests:
+              memory: "128Mi"
+              cpu: "250m"
           env:
             - name: REDIS_HOST
               valueFrom:
