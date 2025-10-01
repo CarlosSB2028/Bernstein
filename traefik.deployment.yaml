@@ -24,8 +24,7 @@ spec:
         - containerPort: 8080
           name: dashboard
         args:
-        # - "--api.insecure=true"
-        - "--api.dashboard=true"
+        - "--api.insecure=true"
         - "--providers.kubernetesingress=true"
         - "--log.level=DEBUG"
         - "--entrypoints.web.address=:80"
