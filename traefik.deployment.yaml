@@ -4,7 +4,7 @@ metadata:
   name: traefik-deployment
   namespace: kube-public
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: traefik
@@ -13,16 +13,28 @@ spec:
       labels:
         app: traefik
     spec:
-      containers:
-        - name: traefik
-          image: traefik:3.1
-          ports:
-            - containerPort: 80
-              name: web
-            - containerPort: 8080
-              name: dashboard
-          args:
-            - "--api.insecure=true"
-            - "--providers.kubernetesCRD"
-            - "--entrypoints.web.address=:80"
+      serviceAccountName: traefik
       restartPolicy: Always
+      containers:
+      - name: traefik
+        image: traefik:3.1
+        ports:
+        - containerPort: 80
+          name: web
+        - containerPort: 8080
+          name: dashboard
+        args:
+        - "--api.insecure=true"
+        - "--providers.kubernetesingress=true"
+        - "--log.level=DEBUG"
+        - "--entrypoints.web.address=:80"
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchExpressions:
+              - key: app
+                operator: In
+                values:
+                - traefik
+            topologyKey: "kubernetes.io/hostname"
