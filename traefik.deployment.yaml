@@ -25,7 +25,6 @@ spec:
           name: dashboard
         args:
         - "--api.insecure=true"
-        - "--providers.kubernetesCRD=true"
         - "--providers.kubernetesingress=true"
         - "--log.level=DEBUG"
         - "--entrypoints.web.address=:80"
