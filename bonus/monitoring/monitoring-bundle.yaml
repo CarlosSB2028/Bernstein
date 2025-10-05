@@ -171,17 +171,6 @@ spec:
                 port:
                   number: 9090
 ---
-# 6) Grafana (Secret admin, provisioning datasource, Deployment, Service, Ingress)
-apiVersion: v1
-kind: Secret
-metadata:
-  name: grafana-admin
-  namespace: monitoring
-type: Opaque
-stringData:
-  GF_SECURITY_ADMIN_USER: "admin"
-  GF_SECURITY_ADMIN_PASSWORD: "admin"   # <-- change-moi après le test !
----
 apiVersion: v1
 kind: ConfigMap
 metadata:
