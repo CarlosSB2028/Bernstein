@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: monitoring
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 30s
+
+    scrape_configs:
+      # Scrape tous les pods du DaemonSet cAdvisor
+      - job_name: 'cadvisor-pods'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: ['kube-system']
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            action: keep
+            regex: cadvisor
+          - source_labels: [__meta_kubernetes_pod_container_port_number]
+            action: keep
+            regex: "8080"
+          - action: labelmap
+            regex: __meta_kubernetes_pod_label_(.+)
+
+      # Scrape via le Service (plus robuste)
+      - job_name: 'cadvisor-svc'
+        kubernetes_sd_configs:
+          - role: endpoints
+            namespaces:
+              names: ['kube-system']
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_name]
+            action: keep
+            regex: cadvisor
+          - source_labels: [__meta_kubernetes_endpoint_port_number]
+            action: keep
+            regex: "8080"
+
+      # Scrape Prometheus lui-même
+      - job_name: 'prometheus'
+        static_configs:
+          - targets: ['prometheus.monitoring.svc.cluster.local:9090']
