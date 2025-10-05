@@ -16,25 +16,26 @@ spec:
       serviceAccountName: traefik
       restartPolicy: Always
       containers:
-      - name: traefik
-        image: traefik:3.1
-        ports:
-        - containerPort: 80
-          name: web
-        - containerPort: 8080
-          name: dashboard
-        args:
-        - "--api.insecure=true"
-        - "--providers.kubernetesingress=true"
-        - "--log.level=DEBUG"
-        - "--entrypoints.web.address=:80"
+        - name: traefik
+          image: traefik:3.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              name: web
+            - containerPort: 8080
+              name: dashboard
+          args:
+            - "--api.insecure=true"
+            - "--providers.kubernetesingress=true"
+            - "--providers.kubernetesingress.ingressclass=traefik"
+            - "--log.level=DEBUG"
+            - "--entrypoints.web.address=:80"
       affinity:
         podAntiAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
-          - labelSelector:
-              matchExpressions:
-              - key: app
-                operator: In
-                values:
-                - traefik
-            topologyKey: "kubernetes.io/hostname"
+            - labelSelector:
+                matchExpressions:
+                  - key: app
+                    operator: In
+                    values: ["traefik"]
+              topologyKey: "kubernetes.io/hostname"
