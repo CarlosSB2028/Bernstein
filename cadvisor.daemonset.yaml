@@ -3,8 +3,8 @@ kind: DaemonSet
 metadata:
   name: cadvisor
   namespace: kube-system
-  labels:
-    app: cadvisor
+  annotations:
+    seccomp.security.alpha.kubernetes.io/pod: 'docker/default'
 spec:
   selector:
     matchLabels:
@@ -15,35 +15,61 @@ spec:
         app: cadvisor
     spec:
       restartPolicy: Always
+      serviceAccountName: cadvisor
       containers:
-      - name: cadvisor
-        image: gcr.io/cadvisor/cadvisor:latest
-        ports:
-        - containerPort: 8080
-          name: http
-        volumeMounts:
-        - name: rootfs
-          mountPath: /rootfs
-          readOnly: true
-        - name: var-run
-          mountPath: /var/run
-          readOnly: false
-        - name: sys
-          mountPath: /sys
-          readOnly: true
-        - name: docker
-          mountPath: /var/lib/docker
-          readOnly: true
+        - name: cadvisor
+          image: gcr.io/cadvisor/cadvisor:latest
+          securityContext:
+            privileged: true
+            readOnlyRootFilesystem: true
+          resources:
+            requests:
+              cpu: 400m
+              memory: 400Mi
+            limits:
+              cpu: 800m
+              memory: 2000Mi
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          volumeMounts:
+            - name: rootfs
+              mountPath: /rootfs
+              readOnly: true
+            - name: var-run
+              mountPath: /var/run
+              readOnly: true
+            - name: sys
+              mountPath: /sys
+              readOnly: true
+            - name: disk
+              mountPath: /dev/disk
+              readOnly: true
+            - name: containerd
+              mountPath: /var/lib/containerd
+              readOnly: true
+            - name: cgroup
+              mountPath: /sys/fs/cgroup
+              readOnly: true
+      terminationGracePeriodSeconds: 30
+      automountServiceAccountToken: false
       volumes:
-      - name: rootfs
-        hostPath:
-          path: /
-      - name: var-run
-        hostPath:
-          path: /var/run
-      - name: sys
-        hostPath:
-          path: /sys
-      - name: docker
-        hostPath:
-          path: /var/lib/docker
+        - name: rootfs
+          hostPath:
+            path: /
+        - name: var-run
+          hostPath:
+            path: /var/run
+        - name: sys
+          hostPath:
+            path: /sys
+        - name: disk
+          hostPath:
+            path: /dev/disk
+        - name: containerd
+          hostPath:
+            path: /var/lib/containerd
+        - name: cgroup
+          hostPath:
+            path: /sys/fs/cgroup
