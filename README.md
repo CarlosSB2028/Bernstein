@@ -81,7 +81,7 @@ echo "127.0.0.1 poll.dop.io result.dop.io" | sudo tee -a /etc/hosts
 
 Then open `http://poll.dop.io:30021` and `http://result.dop.io:30021`. The `kind-config.yaml` file creates one control plane and two workers and publishes Traefik's NodePorts on localhost. This path was run on a Windows laptop (Docker Desktop, kind with `--image kindest/node:v1.34.0`; the newest default node image refuses cgroup v1 hosts). On kind the script's `NODE_IP` step finds nothing, so add the `/etc/hosts` line yourself (administrator rights needed on Windows). Port `30042` serves the Traefik dashboard, not the results page: the results page is on `30021` with the `result.dop.io` host.
 
-With monitoring: `bash bonus/deploy-with-monitoring.sh`. On a kind cluster, Prometheus was verified (all targets up, including both cAdvisor pods). Grafana first failed to start because its Secret was created outside the `monitoring` namespace; the namespace is now set in the manifest, and that fix has not been re-run yet.
+With monitoring: `bash bonus/deploy-with-monitoring.sh` (see the known limitations: Grafana does not start with the manifests as submitted).
 
 > The Secret in this repository contains a **placeholder** password (`demo-password`), not the one used in the original cluster. It was replaced in the whole git history. Change it before any real use.
 
@@ -105,11 +105,12 @@ Reviews and merges alternated between the two of us through pull requests.
 
 ## Known limitations
 
-- The subject required the whole setup to be checked automatically on the manifests. My cAdvisor DaemonSet only scored partially in the grading (1/2 on that item). Re-running it on a kind cluster showed the cause: the DaemonSet referenced a `cadvisor` ServiceAccount that no manifest created, so no pod was ever scheduled (DESIRED 2, CURRENT 0). This portfolio version adds the missing ServiceAccount to the manifest; re-applied on a fresh kind cluster, the DaemonSet reaches 2/2 ready (one pod per worker).
+- The subject required the whole setup to be checked automatically on the manifests. My cAdvisor DaemonSet only scored partially in the grading (1/2 on that item). Re-running it on a kind cluster after the project showed the cause: the DaemonSet references a `cadvisor` ServiceAccount that no manifest creates, so no pod is scheduled (DESIRED 2, CURRENT 0). Adding that ServiceAccount makes it reach 2/2, but I left the manifests exactly as submitted.
 - Traefik runs with `--api.insecure=true` so the dashboard is reachable on a NodePort. Acceptable for a school lab, not for production.
 - `cadvisor:latest` is not pinned.
 - Single replica for Postgres with a PVC and no backup.
-- Tested on a 3-node kind cluster: all 22 pods Running (postgres, redis, worker, and 2 replicas each of poll, result and Traefik, spread over the two workers), `bonus/deploy-subject.sh` exits 0 (cAdvisor DaemonSet 2/2, 24 pods in total), and the poll and result pages answer HTTP 200 through Traefik. The screenshots above come from the same application run with Docker, not from that cluster.
+- Tested after the project on a 3-node kind cluster (manifests unchanged from the submission): 22 pods Running (postgres, redis, worker, and 2 replicas each of poll, result and Traefik, spread over the two workers), `bonus/deploy-subject.sh` exits 0, and the poll and result pages answer HTTP 200 through Traefik. The cAdvisor DaemonSet stays at 0/2 for the reason above. The screenshots above come from the same application run with Docker, not from that cluster.
+- Monitoring bonus: Prometheus starts and answers (it only scrapes cAdvisor when the DaemonSet runs), but Grafana does not start because `grafana-admin` Secret has no namespace, so it is created in `default` while the Grafana pod is in `monitoring` (`secret "grafana-admin" not found`). Adding `namespace: monitoring` would fix it; not applied.
 
 ## Academic integrity
 
