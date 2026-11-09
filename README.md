@@ -103,6 +103,10 @@ Reviews and merges alternated between the two of us through pull requests.
 - Pod anti-affinity and why the cluster size matters.
 - Keeping a secret out of a repository, and cleaning it from history afterwards.
 
+## Timeline
+
+The project ran for three weeks (15 September to 5 October 2025), but the team started late: apart from one commit on 16 September, the work happened between 24 September and 5 October. That left little time to test the manifests on a real cluster, which is why the issues listed below (the cAdvisor ServiceAccount, the Grafana Secret namespace) were only found when I ran everything on kind afterwards.
+
 ## Known limitations
 
 - The subject required the whole setup to be checked automatically on the manifests. My cAdvisor DaemonSet only scored partially in the grading (1/2 on that item). Re-running it on a kind cluster after the project showed the cause: the DaemonSet references a `cadvisor` ServiceAccount that no manifest creates, so no pod is scheduled (DESIRED 2, CURRENT 0). Adding that ServiceAccount makes it reach 2/2, but I left the manifests exactly as submitted.
