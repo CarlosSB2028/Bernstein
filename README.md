@@ -79,7 +79,7 @@ bash bonus/deploy-subject.sh
 echo "127.0.0.1 poll.dop.io result.dop.io" | sudo tee -a /etc/hosts
 ```
 
-Then open `http://poll.dop.io:30021` and `http://result.dop.io:30021`. The `kind-config.yaml` file creates one control plane and two workers and publishes Traefik's NodePorts on localhost. I could not run kind in my own environment, so this path is not tested by me; the script's `NODE_IP` step is meant for a cloud cluster, so on kind use the `/etc/hosts` line above.
+Then open `http://poll.dop.io:30021` and `http://result.dop.io:30021`. The `kind-config.yaml` file creates one control plane and two workers and publishes Traefik's NodePorts on localhost. This path was run on a Windows laptop (Docker Desktop, kind with `--image kindest/node:v1.34.0`; the newest default node image refuses cgroup v1 hosts). On kind the script's `NODE_IP` step finds nothing, so add the `/etc/hosts` line yourself (administrator rights needed on Windows). Port `30042` serves the Traefik dashboard, not the results page: the results page is on `30021` with the `result.dop.io` host.
 
 With monitoring: `bash bonus/deploy-with-monitoring.sh`.
 
@@ -105,11 +105,11 @@ Reviews and merges alternated between the two of us through pull requests.
 
 ## Known limitations
 
-- The subject required the whole setup to be checked automatically on the manifests. My cAdvisor DaemonSet only scored partially in the grading (1/2 on that item). The most likely causes are its security settings and the `serviceAccountName`, but I have not re-tested it on a cluster since.
+- The subject required the whole setup to be checked automatically on the manifests. My cAdvisor DaemonSet only scored partially in the grading (1/2 on that item). Re-running it on a kind cluster showed the cause: the DaemonSet referenced a `cadvisor` ServiceAccount that no manifest created, so no pod was ever scheduled (DESIRED 2, CURRENT 0). This portfolio version adds the missing ServiceAccount to the manifest; that fix has not been re-run on a cluster.
 - Traefik runs with `--api.insecure=true` so the dashboard is reachable on a NodePort. Acceptable for a school lab, not for production.
 - `cadvisor:latest` is not pinned.
 - Single replica for Postgres with a PVC and no backup.
-- The manifests were validated against the subject during the project, but the demo above is not a Kubernetes run (my sandbox could not start a cluster).
+- Tested on a 3-node kind cluster: all 22 pods Running (postgres, redis, worker, and 2 replicas each of poll, result and Traefik, spread over the two workers), `bonus/deploy-subject.sh` exits 0, and the poll and result pages answer HTTP 200 through Traefik. The screenshots above come from the same application run with Docker, not from that cluster.
 
 ## Academic integrity
 
