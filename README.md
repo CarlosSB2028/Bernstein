@@ -105,7 +105,7 @@ Reviews and merges alternated between the two of us through pull requests.
 
 ## Timeline
 
-The project ran for three weeks (15 September to 5 October 2025), but the team started late: apart from one commit on 16 September, the work happened between 24 September and 5 October. That left little time to test the manifests on a real cluster, which is why the issues listed below (the cAdvisor ServiceAccount, the Grafana Secret namespace) were only found when I ran everything on kind afterwards.
+The project ran for three weeks (15 September to 5 October 2025), and our organisation was irregular. Apart from one commit on 16 September, nothing was committed for the first nine days. Work then came in bursts from 24 September to 5 October, with several days without any commit and the last pull requests merged on the final day. That left little time to test the manifests on a real cluster, which is why the issues listed below (the cAdvisor ServiceAccount, the Grafana Secret namespace) only surfaced when I ran everything on kind afterwards. Steadier work from the first week would have caught them.
 
 ## Known limitations
 
