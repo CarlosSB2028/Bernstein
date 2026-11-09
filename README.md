@@ -105,7 +105,7 @@ Reviews and merges alternated between the two of us through pull requests.
 
 ## Known limitations
 
-- The subject required the whole setup to be checked automatically on the manifests. My cAdvisor DaemonSet only scored partially in the grading (1/2 on that item). Re-running it on a kind cluster showed the cause: the DaemonSet referenced a `cadvisor` ServiceAccount that no manifest created, so no pod was ever scheduled (DESIRED 2, CURRENT 0). This portfolio version adds the missing ServiceAccount to the manifest; that fix has not been re-run on a cluster.
+- The subject required the whole setup to be checked automatically on the manifests. My cAdvisor DaemonSet only scored partially in the grading (1/2 on that item). Re-running it on a kind cluster showed the cause: the DaemonSet referenced a `cadvisor` ServiceAccount that no manifest created, so no pod was ever scheduled (DESIRED 2, CURRENT 0). This portfolio version adds the missing ServiceAccount to the manifest; re-applied on a fresh kind cluster, the DaemonSet reaches 2/2 ready (one pod per worker).
 - Traefik runs with `--api.insecure=true` so the dashboard is reachable on a NodePort. Acceptable for a school lab, not for production.
 - `cadvisor:latest` is not pinned.
 - Single replica for Postgres with a PVC and no backup.
