@@ -81,7 +81,7 @@ echo "127.0.0.1 poll.dop.io result.dop.io" | sudo tee -a /etc/hosts
 
 Then open `http://poll.dop.io:30021` and `http://result.dop.io:30021`. The `kind-config.yaml` file creates one control plane and two workers and publishes Traefik's NodePorts on localhost. This path was run on a Windows laptop (Docker Desktop, kind with `--image kindest/node:v1.34.0`; the newest default node image refuses cgroup v1 hosts). On kind the script's `NODE_IP` step finds nothing, so add the `/etc/hosts` line yourself (administrator rights needed on Windows). Port `30042` serves the Traefik dashboard, not the results page: the results page is on `30021` with the `result.dop.io` host.
 
-With monitoring: `bash bonus/deploy-with-monitoring.sh`.
+With monitoring: `bash bonus/deploy-with-monitoring.sh`. On a kind cluster, Prometheus was verified (all targets up, including both cAdvisor pods). Grafana first failed to start because its Secret was created outside the `monitoring` namespace; the namespace is now set in the manifest, and that fix has not been re-run yet.
 
 > The Secret in this repository contains a **placeholder** password (`demo-password`), not the one used in the original cluster. It was replaced in the whole git history. Change it before any real use.
 
