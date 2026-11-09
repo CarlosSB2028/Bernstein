@@ -46,9 +46,7 @@ The cluster itself cannot be screenshotted meaningfully, but the application it 
 |---|---|
 | ![Voting page](docs/screenshots/poll.png) | ![Results page](docs/screenshots/results.png) |
 
-A short clip of votes arriving and the results page updating in real time: [`docs/demo-live-results.mp4`](docs/demo-live-results.mp4).
-
-The application UI belongs to the course provider, not to us. It also has quirks that are not related to the manifests: the results page can briefly show a **negative percentage** (for example SaltStack at -1.0% in the clip) or percentages that add up to 101%. From the numbers, the last option appears to be computed as 100 minus the sum of the other three rounded values. The bars also do not scale with the percentages. I did not modify the provided images.
+The application UI belongs to the course provider, not to us. It also has quirks that are not related to the manifests: the results page can briefly show a **negative percentage** (for example SaltStack at -1.0% while votes were coming in) or percentages that add up to 101%. From the numbers, the last option appears to be computed as 100 minus the sum of the other three rounded values. The bars also do not scale with the percentages. I did not modify the provided images.
 
 ## Running it
 
@@ -72,6 +70,16 @@ Then point the two hostnames at a node IP (`/etc/hosts` on Linux/macOS):
 | `http://poll.dop.io:30021` | Voting page |
 | `http://result.dop.io:30021` | Results page |
 | `http://<NODE_IP>:30042` | Traefik dashboard |
+
+### Try it on your laptop with kind
+
+```bash
+kind create cluster --name bernstein --config kind-config.yaml
+bash bonus/deploy-subject.sh
+echo "127.0.0.1 poll.dop.io result.dop.io" | sudo tee -a /etc/hosts
+```
+
+Then open `http://poll.dop.io:30021` and `http://result.dop.io:30021`. The `kind-config.yaml` file creates one control plane and two workers and publishes Traefik's NodePorts on localhost. I could not run kind in my own environment, so this path is not tested by me; the script's `NODE_IP` step is meant for a cloud cluster, so on kind use the `/etc/hosts` line above.
 
 With monitoring: `bash bonus/deploy-with-monitoring.sh`.
 
