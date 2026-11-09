@@ -109,7 +109,7 @@ Reviews and merges alternated between the two of us through pull requests.
 - Traefik runs with `--api.insecure=true` so the dashboard is reachable on a NodePort. Acceptable for a school lab, not for production.
 - `cadvisor:latest` is not pinned.
 - Single replica for Postgres with a PVC and no backup.
-- Tested on a 3-node kind cluster: all 22 pods Running (postgres, redis, worker, and 2 replicas each of poll, result and Traefik, spread over the two workers), `bonus/deploy-subject.sh` exits 0, and the poll and result pages answer HTTP 200 through Traefik. The screenshots above come from the same application run with Docker, not from that cluster.
+- Tested on a 3-node kind cluster: all 22 pods Running (postgres, redis, worker, and 2 replicas each of poll, result and Traefik, spread over the two workers), `bonus/deploy-subject.sh` exits 0 (cAdvisor DaemonSet 2/2, 24 pods in total), and the poll and result pages answer HTTP 200 through Traefik. The screenshots above come from the same application run with Docker, not from that cluster.
 
 ## Academic integrity
 
