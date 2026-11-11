@@ -4,6 +4,17 @@ A school project (Epitech, DevOps module, autumn 2025) in which a small voting a
 
 **Team of 2** — built together with [Santiago Pidcova Jimenez (@SantiagoPidji)](https://github.com/SantiagoPidji). See [Team and my contribution](#team-and-my-contribution).
 
+## Assignment (summary)
+
+The subject asks for the deployment of a five-part voting application (Flask `poll`, Redis, a Java `worker`, PostgreSQL, a Node `result` page) on a multi-node Kubernetes cluster, through one hand-written manifest per resource (19 file names are listed), with Traefik as reverse proxy and load balancer and cAdvisor for monitoring. It fixes, for each component, the image, the namespace, the replica count, the memory limit, the restart policy and the exposed ports (Traefik on NodePorts 30021 and 30042, `poll.dop.io` and `result.dop.io` routed through Ingress rules). Replicas of a service must run on different nodes, `POSTGRES_USER` and `POSTGRES_PASSWORD` must be in a Secret and every other variable in a ConfigMap, and namespaces and restart policies must always be written out. The evaluation is automatic, on the manifests.
+
+How the repository compares (I read each manifest against these points):
+
+- Images, namespaces (`default`, `kube-public` for Traefik, `kube-system` for cAdvisor), replica counts (2 for `poll`, `result` and Traefik, 1 elsewhere), memory limits (128M, 256M for the worker), restart policies, ports, NodePorts, hostnames and the Postgres volume path all match the subject; replicated workloads use pod anti-affinity.
+- The Secret holds only `POSTGRES_USER` and `POSTGRES_PASSWORD`, the rest is in ConfigMaps, and the workloads read both through `envFrom`.
+- The one real gap is the cAdvisor DaemonSet, which refers to a ServiceAccount that no manifest creates (see the limitations below).
+- The subject itself names `cadvisor:latest`, so the unpinned tag is what was asked for.
+
 ## What the application does
 
 Users vote on a web page; the vote goes through a queue and a worker into a database, and a second page shows the results.
@@ -111,7 +122,7 @@ The project ran for three weeks (15 September to 5 October 2025), and our organi
 
 - The subject required the whole setup to be checked automatically on the manifests. My cAdvisor DaemonSet only scored partially in the grading (1/2 on that item). Re-running it on a kind cluster after the project showed the cause: the DaemonSet references a `cadvisor` ServiceAccount that no manifest creates, so no pod is scheduled (DESIRED 2, CURRENT 0). Adding that ServiceAccount makes it reach 2/2, but I left the manifests exactly as submitted.
 - Traefik runs with `--api.insecure=true` so the dashboard is reachable on a NodePort. Acceptable for a school lab, not for production.
-- `cadvisor:latest` is not pinned.
+- `cadvisor:latest` is not pinned (the subject asks for that tag, so this is a limit of the lab rather than a deviation).
 - Single replica for Postgres with a PVC and no backup.
 - Tested after the project on a 3-node kind cluster (manifests unchanged from the submission): 22 pods Running (postgres, redis, worker, and 2 replicas each of poll, result and Traefik, spread over the two workers), `bonus/deploy-subject.sh` exits 0, and the poll and result pages answer HTTP 200 through Traefik. The cAdvisor DaemonSet stays at 0/2 for the reason above. The screenshots above come from the same application run with Docker, not from that cluster.
 - Monitoring bonus: Prometheus starts and answers (it only scrapes cAdvisor when the DaemonSet runs), but Grafana does not start because `grafana-admin` Secret has no namespace, so it is created in `default` while the Grafana pod is in `monitoring` (`secret "grafana-admin" not found`). Adding `namespace: monitoring` would fix it; not applied.
